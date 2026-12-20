@@ -17,6 +17,15 @@ jobs:
             if grep -q namespace "$f"; then mv "$f" app/build.gradle.kts; else mv "$f" build.gradle.kts.root; fi
           done
           mv build.gradle.kts.root build.gradle.kts
+          cat >> app/build.gradle.kts <<'EOF'
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = "17" }
+          }
+          EOF
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
