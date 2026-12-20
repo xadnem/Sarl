@@ -17,12 +17,11 @@ jobs:
             if grep -q namespace "$f"; then mv "$f" app/build.gradle.kts; else mv "$f" build.gradle.kts.root; fi
           done
           mv build.gradle.kts.root build.gradle.kts
-          find . -name "*.kt*" -not -path "./.git/*"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-            - name: Preparer Android SDK
+      - name: Preparer Android SDK
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0"
