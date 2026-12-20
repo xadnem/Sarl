@@ -1,0 +1,33 @@
+name: Construire l'APK
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ranger les fichiers
+        run: |
+          mkdir -p app/src/main/java/dz/sarlmanager app/src/main/res/values
+          mv MainActivity.kt app/src/main/java/dz/sarlmanager/
+          mv styles.xml app/src/main/res/values/
+          mv AndroidManifest.xml app/src/main/
+          for f in build.gradle*.kts; do
+            if grep -q namespace "$f"; then mv "$f" app/build.gradle.kts; else mv "$f" build.gradle.kts.root; fi
+          done
+          mv build.gradle.kts.root build.gradle.kts
+          find . -name "*.kt*" -not -path "./.git/*"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SARL-Manager-DZ-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
